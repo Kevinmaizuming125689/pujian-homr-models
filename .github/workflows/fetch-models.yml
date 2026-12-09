@@ -1,0 +1,48 @@
+name: fetch-models
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/fetch-models.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Download homr checkpoints
+        run: |
+          set -euo pipefail
+          mkdir -p models
+          stems=(
+            "segnet_308-3296ccd40960f90ca6ab9c035cca945675d30a0f"
+            "encoder_pytorch_model_396-f6feedb42ff90087d898b0941a55d040fa6b2903"
+            "decoder_pytorch_model_396-f6feedb42ff90087d898b0941a55d040fa6b2903"
+          )
+          hashes=(
+            "6ed36640db4ef5d223098b6d5efe4eda97c66b24a2c72faab8a018c749003a8d"
+            "4c16df852b3789f2676b0d49f0545dab0740e4005f7b472c5252add642f5d5eb"
+            "3e10fd5ae52d0b86792721922fcd954c283a7ed365de7446425bdabe38f3e57d"
+          )
+          for i in ${!stems[@]}; do
+            stem=${stems[$i]}
+            hash=${hashes[$i]}
+            file="${stem}.onnx"
+            mkdir -p "models/$hash"
+            curl -L --fail --retry 3 -o /tmp/model.zip "https://github.com/liebharc/homr/releases/download/onnx_checkpoints/${stem}.zip"
+            unzip -q -o -j /tmp/model.zip "$file" -d /tmp
+            mv /tmp/$file "models/$hash/$file"
+          done
+      - name: Commit models
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models
+          git commit -m "models: homr 396 core checkpoints" || true
+          git push

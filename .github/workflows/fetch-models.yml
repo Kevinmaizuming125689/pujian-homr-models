@@ -39,14 +39,15 @@ jobs:
             unzip -q -o -j /tmp/model.zip "$file" -d /tmp
             mv /tmp/$file "models/$hash/$file"
           done
-          mkdir -p models/090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f models/e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c models/6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884
+          mkdir -p models/090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f models/e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c models/6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884 models/037fac028e121b4d133e5f6bcd1099a1914e692e68ed90f7d3e1bb94d5bdcda3
           curl -L --fail --retry 3 -o models/090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f/PP-OCRv6_det_small.onnx "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.9.2/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx"
           curl -L --fail --retry 3 -o models/e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c/ch_ppocr_mobile_v2.0_cls_mobile.onnx "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.9.2/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx"
           curl -L --fail --retry 3 -o models/6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884/PP-OCRv6_rec_small.onnx "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.9.2/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx"
+          curl -L --fail --retry 3 -o models/037fac028e121b4d133e5f6bcd1099a1914e692e68ed90f7d3e1bb94d5bdcda3/tab-digits-037fac028e12.onnx "https://github.com/jymen/homr-web/releases/download/models-homr0.7.0/tab-digits-037fac028e12.onnx"
       - name: Commit models
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add models
-          git commit -m "models: homr 396 core checkpoints" || true
+          git commit -m "models: homr 396 + RapidOCR + tab digits" || true
           git push
